@@ -39,7 +39,8 @@ def main(argv=None):
             demo_path = handle.name
         result = load_csv(conn, demo_path, args.table, fts=args.fts)
         Path(demo_path).unlink(missing_ok=True)
-    result["sample"] = conn.execute(f'SELECT * FROM "{args.table}" LIMIT 2').fetchall()
+    safe_table = str(args.table).replace('"', '""')
+    result["sample"] = conn.execute(f'SELECT * FROM "{safe_table}" LIMIT 2').fetchall()
     conn.close()
     print(json.dumps(result, indent=2) if args.json else result)
     return 0
